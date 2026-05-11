@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator + Kuis Kelas XU1-XU6 + Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #1e2b3c;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: #fef9ef;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #2d3e50;
+            margin-bottom: 15px;
+            border-left: 5px solid #f4a261;
+            padding-left: 12px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2d3e50;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2a9d8f;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #21867a;
+        }
+
+        .btn-admin {
+            background: #6c4ab6;
+        }
+
+        .btn-danger {
+            background: #e76f51;
+        }
+
+        /* Kalkulator */
+        .display {
+            background: #1e2f3c;
+            color: white;
+            font-size: 2rem;
+            padding: 15px;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .buttons button {
+            margin: 0;
+            padding: 15px;
+            font-size: 1.3rem;
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-op {
+            background: #f4a261 !important;
+            color: white !important;
+        }
+
+        .btn-equal {
+            background: #2a9d8f !important;
+            color: white !important;
+        }
+
+        .btn-clear {
+            background: #e76f51 !important;
+            color: white !important;
+        }
+
+        /* Kuis */
+        .question {
+            background: #e9edc9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .option {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #f0f0f0;
+        }
+
+        .option.selected {
+            background: #cfe3cf;
+            border-color: #2a9d8f;
+        }
+
+        .score-box {
+            background: #283845;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Admin Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #2a9d8f;
+            color: white;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- FORM LOGIN -->
+    <div id="loginScreen" class="card">
+        <h2>📝 Login Kuis</h2>
+        <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="namaSiswa" placeholder="Masukkan nama kamu">
+        </div>
+        <div class="form-group">
+            <label>Kelas</label>
+            <select id="kelasSiswa">
+                <option value="XU1">XU1</option>
+                <option value="XU2">XU2</option>
+                <option value="XU3">XU3</option>
+                <option value="XU4">XU4</option>
+                <option value="XU5">XU5</option>
+                <option value="XU6">XU6</option>
+            </select>
+        </div>
+        <button id="btnLogin">✅ Mulai Kuis & Kalkulator</button>
+        <button id="btnAdminLogin" class="btn-admin">👑 Masuk sebagai Admin</button>
+    </div>
+
+    <!-- MAIN APP (setelah login) -->
+    <div id="mainApp" class="hidden">
+        <!-- Navbar -->
+        <div class="card">
+            <div class="nav-buttons">
+                <button id="btnLogout" class="btn-danger" style="margin:0">🚪 Logout</button>
+                <button id="btnToAdmin" class="btn-admin" style="margin:0">📊 Admin Panel</button>
+            </div>
+            <div style="background:#e9c46a; padding:10px; border-radius:10px; text-align:center">
+                👤 <strong id="userNameDisplay"></strong> - Kelas <strong id="userClassDisplay"></strong>
+            </div>
+        </div>
+
+        <!-- KALKULATOR -->
+        <div class="card">
+            <h2>🧮 Kalkulator</h2>
+            <div class="display" id="display">0</div>
+            <div class="buttons">
+                <button class="btn-clear" onclick="calcClear()">AC</button>
+                <button onclick="calcDelete()">⌫</button>
+                <button onclick="calcPercent()">%</button>
+                <button class="btn-op" onclick="calcOperator('/')">÷</button>
+                
+                <button onclick="calcNumber('7')">7</button>
+                <button onclick="calcNumber('8')">8</button>
+                <button onclick="calcNumber('9')">9</button>
+                <button class="btn-op" onclick="calcOperator('*')">×</button>
+                
+                <button onclick="calcNumber('4')">4</button>
+                <button onclick="calcNumber('5')">5</button>
+                <button onclick="calcNumber('6')">6</button>
+                <button class="btn-op" onclick="calcOperator('-')">-</button>
+                
+                <button onclick="calcNumber('1')">1</button>
+                <button onclick="calcNumber('2')">2</button>
+                <button onclick="calcNumber('3')">3</button>
+                <button class="btn-op" onclick="calcOperator('+')">+</button>
+                
+                <button onclick="calcNumber('0')">0</button>
+                <button onclick="calcNumber('.')">.</button>
+                <button class="btn-equal" onclick="calcEqual()">=</button>
+                <button onclick="calcNegate()">+/-</button>
+            </div>
+        </div>
+
+        <!-- KUIS -->
+        <div class="card">
+            <h2>📝 Kuis Pengetahuan</h2>
+            <div class="question" id="questionText">Loading...</div>
+            <div id="optionsDiv"></div>
+            <div style="display: flex; gap: 10px;">
+                <button id="btnSubmit" style="flex:1">✅ Submit Jawaban</button>
+                <button id="btnNext" style="flex:1; background:#f4a261">⏩ Soal Berikutnya</button>
+            </div>
+            <div class="score-box">
+                <span>✅ Benar: <span id="benarCount">0</span></span>
+                <span>❌ Salah: <span id="salahCount">0</span></span>
+                <span>📊 Total: <span id="totalCount">0</span></span>
+            </div>
+            <div id="quizMessage" style="margin-top: 10px; padding: 10px; background:#e3d5b5; border-radius:10px;"></div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel" class="hidden">
+        <div class="card">
+            <div class="nav-buttons">
+                <button id="btnBackToUser" style="margin:0">🔙 Kembali ke User</button>
+                <button id="btnExport" style="margin:0; background:#2a9d8f">📎 Export JSON</button>
+                <button id="btnClearAll" class="btn-danger" style="margin:0">🗑️ Hapus Semua Data</button>
+            </div>
+            <h2>📊 Data Skor Siswa (XU1 - XU6)</h2>
+            <div id="tableContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =============== DATA SOAL ===============
+    const soalList = [
+        { text: "Apa ibu kota Indonesia?", options: ["Jakarta", "Bandung", "Surabaya", "Medan"], jawaban: 0 },
+        { text: "Berapakah hasil dari 12 × 4 ?", options: ["48", "42", "58", "36"], jawaban: 0 },
+        { text: "Siapa penulis lagu 'Indonesia Raya'?", options: ["W.R. Supratman", "Ismail Marzuki", "Chairil Anwar", "H.B. Jassin"], jawaban: 0 },
+        { text: "Planet terdekat dengan Matahari?", options: ["Venus", "Merkurius", "Bumi", "Mars"], jawaban: 1 },
+        { text: "Akar kuadrat dari 144?", options: ["10", "14", "12", "16"], jawaban: 2 }
+    ];
+
+    // =============== STORAGE ===============
+    let allScores = []; // { nama, kelas, benar, salah, total }
+
+    function loadData() {
+        const data = localStorage.getItem('skorKuisXU');
+        if (data) {
+            allScores = JSON.parse(data);
+        } else {
+            allScores = [];
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('skorKuisXU', JSON.stringify(allScores));
+    }
+
+    // simpan atau update skor user
+    function simpanSkor(nama, kelas, benar, salah, total) {
+        const index = allScores.findIndex(s => s.nama === nama && s.kelas === kelas);
+        const dataBaru = { nama, kelas, benar, salah, total, tgl: new Date().toLocaleString() };
+        if (index !== -1) {
+            allScores[index] = dataBaru;
+        } else {
+            allScores.push(dataBaru);
+        }
+        saveData();
+    }
+
+    // =============== VARIABEL KUIS ===============
+    let currentUser = null; // { nama, kelas }
+    let currentSoalIndex = 0;
+    let jawabanTerpilih = null;
+    let sudahJawab = false;
+    let userBenar = 0;
+    let userSalah = 0;
+    let userTotal = 0;
+
+    // DOM elements
+    const loginScreen = document.getElementById('loginScreen');
+    const mainApp = document.getElementById('mainApp');
+    const adminPanel = document.getElementById('adminPanel');
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const userClassDisplay = document.getElementById('userClassDisplay');
+    const benarSpan = document.getElementById('benarCount');
+    const salahSpan = document.getElementById('salahCount');
+    const totalSpan = document.getElementById('totalCount');
+    const questionText = document.getElementById('questionText');
+    const optionsDiv = document.getElementById('optionsDiv');
+    const quizMessage = document.getElementById('quizMessage');
+
+    // =============== FUNGSI KUIS ===============
+    function updateScoreUI() {
+        benarSpan.innerText = userBenar;
+        salahSpan.innerText = userSalah;
+        totalSpan.innerText = userTotal;
+    }
+
+    function loadSoal() {
+        jawabanTerpilih = null;
+        sudahJawab = false;
+        document.getElementById('btnSubmit').disabled = false;
+        document.getElementById('btnSubmit').style.opacity = '1';
+        
+        const soal = soalList[currentSoalIndex];
+        questionText.innerText = `${currentSoalIndex+1}. ${soal.text}`;
+        
+        optionsDiv.innerHTML = '';
+        soal.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerHTML = `${String.fromCharCode(65+idx)}. ${opt}`;
+            div.onclick = () => {
+                if (sudahJawab) {
+                    quizMessage.innerText = '⚠️ Soal sudah dijawab! Klik "Soal Berikutnya"';
+                    return;
+                }
+                // hapus selected dari semua
+                document.querySelectorAll('.option').forEach(optEl => optEl.classList.remove('selected'));
+                div.classList.add('selected');
+                jawabanTerpilih = idx;
+            };
+            optionsDiv.appendChild(div);
+        });
+        quizMessage.innerText = '📌 Pilih jawaban, lalu klik Submit';
+    }
+
+    function submitJawaban() {
+        if (!currentUser) {
+            alert('Session error, silakan login ulang');
+            return;
+        }
+        if (sudahJawab) {
+            quizMessage.innerText = '❌ Kamu sudah menjawab soal ini! Klik "Soal Berikutnya"';
+            return;
+        }
+        if (jawabanTerpilih === null) {
+            quizMessage.innerText = '⚠️ Silakan pilih jawaban terlebih dahulu!';
+            return;
+        }
+        
+        const soal = soalList[currentSoalIndex];
+        const isBenar = (jawabanTerpilih === soal.jawaban);
+        
+        if (isBenar) {
+            userBenar++;
+            quizMessage.innerHTML = '✅ JAWABAN BENAR! +1 poin';
+        } else {
+            userSalah++;
+            const jawabanBenar = soal.options[soal.jawaban];
+            quizMessage.innerHTML = `❌ JAWABAN SALAH! Jawaban benar: ${jawabanBenar}`;
+        }
+        userTotal++;
+        updateScoreUI();
+        
+        // simpan ke storage
+        simpanSkor(currentUser.nama, currentUser.kelas, userBenar, userSalah, userTotal);
+        
+        sudahJawab = true;
+        document.getElementById('btnSubmit').disabled = true;
+        document.getElementById('btnSubmit').style.opacity = '0.5';
+        
+        // disable klik option
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.style.pointerEvents = 'none';
+        });
+    }
+
+    function nextSoal() {
+        currentSoalIndex = (currentSoalIndex + 1) % soalList.length;
+        loadSoal();
+        // enable kembali option
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.style.pointerEvents = 'auto';
+        });
+        document.getElementById('btnSubmit').disabled = false;
+        document.getElementById('btnSubmit').style.opacity = '1';
+    }
+
+    // =============== KALKULATOR ===============
+    let displayValue = '0';
+    let prevValue = null;
+    let pendingOperator = null;
+    let waitForNewNumber = false;
+
+    function updateDisplay() {
+        document.getElementById('display').innerText = displayValue;
+    }
+
+    function calcNumber(num) {
+        if (waitForNewNumber) {
+            displayValue = num;
+            waitForNewNumber = false;
+        } else {
+            displayValue = displayValue === '0' ? num : displayValue + num;
+        }
+        updateDisplay();
+    }
+
+    function calcOperator(op) {
+        const current = parseFloat(displayValue);
+        if (prevValue !== null && pendingOperator !== null && !waitForNewNumber) {
+            let result;
+            switch(pendingOperator) {
+                case '+': result = prevValue + current; break;
+                case '-': result = prevValue - current; break;
+                case '*': result = prevValue * current; break;
+                case '/': result = current === 0 ? NaN : prevValue / current; break;
+                default: return;
+            }
+            if (isNaN(result)) {
+                displayValue = 'Error';
+            } else {
+                displayValue = result.toString();
+            }
+            updateDisplay();
+            prevValue = parseFloat(displayValue);
+        } else {
+            prevValue = current;
+        }
+        pendingOperator = op;
+        waitForNewNumber = true;
+    }
+
+    function calcEqual() {
+        if (pendingOperator !== null && !waitForNewNumber) {
+            const current = parseFloat(displayValue);
+            let result;
+            switch(pendingOperator) {
+                case '+': result = prevValue + current; break;
+                case '-': result = prevValue - current; break;
+                case '*': result = prevValue * current; break;
+                case '/': result = current === 0 ? NaN : prevValue / current; break;
+                default: return;
+            }
+            if (isNaN(result)) {
+                displayValue = 'Error';
+            } else {
+                displayValue = result.toString();
+            }
+            updateDisplay();
+            prevValue = null;
+            pendingOperator = null;
+            waitForNewNumber = true;
+        }
+    }
+
+    function calcClear() {
+        displayValue = '0';
+        prevValue = null;
+        pendingOperator = null;
+        waitForNewNumber = false;
+        updateDisplay();
+    }
+
+    function calcDelete() {
+        if (displayValue.length === 1 || (displayValue.length === 2 && displayValue.startsWith('-'))) {
+            displayValue = '0';
+        } else {
+            displayValue = displayValue.slice(0, -1);
+        }
+        waitForNewNumber = false;
+        updateDisplay();
+    }
+
+    function calcPercent() {
+        let val = parseFloat(displayValue);
+        if (!isNaN(val)) {
+            displayValue = (val / 100).toString();
+            updateDisplay();
+            waitForNewNumber = true;
+        }
+    }
+
+    function calcNegate() {
+        let val = parseFloat(displayValue);
+        if (!isNaN(val)) {
+            displayValue = (-val).toString();
+            updateDisplay();
+        }
+    }
+
+    // =============== ADMIN PANEL ===============
+    function renderAdminTable() {
+        const container = document.getElementById('tableContainer');
+        if (allScores.length === 0) {
+            container.innerHTML = '<p style="text-align:center; padding:20px;">✨ Belum ada data skor siswa ✨</p>';
+            return;
+        }
+        
+        const kelasUrutan = ['XU1', 'XU2', 'XU3', 'XU4', 'XU5', 'XU6'];
+        let html = '';
+        for (let k of kelasUrutan) {
+            const siswaKelas = allScores.filter(s => s.kelas === k);
+            if (siswaKelas.length === 0) continue;
+            html += `<h3 style="margin-top:20px; color:#2a9d8f;">📚 Kelas ${k}</h3>`;
+            html += `<table>
+                        <thead>
+                            <tr><th>Nama</th><th>Benar</th><th>Salah</th><th>Total</th><th>Skor</th><th>Waktu</th></tr>
+                        </thead>
+                        <tbody>`;
+            for (let s of siswaKelas) {
+                html += `<tr>
+                            <td><strong>${s.nama}</strong></td>
+                            <td style="color:green">✅ ${s.benar}</td>
+                            <td style="color:red">❌ ${s.salah}</td>
+                            <td>${s.total}</td>
+                            <td>🎯 ${s.benar}</td>
+                            <td>${s.tgl || '-'}</td>
+                         </tr>`;
+            }
+            html += `</tbody></table>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function exportData() {
+        const dataStr = JSON.stringify(allScores, null, 2);
+        const blob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `skor_kuis_xu_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        alert('Data berhasil di-export!');
+    }
+
+    function clearAllData() {
+        if (confirm('⚠️ Yakin hapus SEMUA data skor siswa? Tindakan ini permanen!')) {
+            allScores = [];
+            saveData();
+            renderAdminTable();
+            alert('Semua data telah dihapus');
+        }
+    }
+
+    // =============== NAVIGASI ===============
+    function loginUser() {
+        const nama = document.getElementById('namaSiswa').value.trim():
+const kelas = document.getElementById('kelasSiswa').value;
+        
+        if (nama === '') {
+            alert('Masukkan nama kamu!');
+            return;
+        }
+        
+        currentUser = { nama: nama, kelas: kelas };
+        
+        // cek data lama
+        const existing = allScores.find(s => s.nama === nama && s.kelas === kelas);
+        if (existing) {
+            userBenar = existing.benar;
+            userSalah = existing.salah;
+            userTotal = existing.total;
+        } else {
+            userBenar = 0;
+            userSalah = 0;
+            userTotal = 0;
+        }
+        
+        updateScoreUI();
+        currentSoalIndex = 0;
+        loadSoal();
+        
+        userNameDisplay.innerText = nama;
+        userClassDisplay.innerText = kelas;
+        
+        loginScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        adminPanel.classList.add('hidden');
+    }
+    
+    function logout() {
+        currentUser = null;
+        loginScreen.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        adminPanel.classList.add('hidden');
+        document.getElementById('namaSiswa').value = '';
+    }
+    
+    function showAdmin() {
+        if (!currentUser) {
+            // bisa tetap akses admin tanpa login
+            renderAdminTable();
+            loginScreen.classList.add('hidden');
+            mainApp.classList.add('hidden');
+            adminPanel.classList.remove('hidden');
+        } else {
+            renderAdminTable();
+            mainApp.classList.add('hidden');
+            adminPanel.classList.remove('hidden');
+        }
+    }
+    
+    function backToUser() {
+        if (currentUser) {
+            mainApp.classList.remove('hidden');
+            adminPanel.classList.add('hidden');
+            loginScreen.classList.add('hidden');
+            loadSoal(); // refresh soal
+        } else {
+            loginScreen.classList.remove('hidden');
+            mainApp.classList.add('hidden');
+            adminPanel.classList.add('hidden');
+        }
+    }
+
+    // =============== EVENT LISTENER ===============
+    document.getElementById('btnLogin').addEventListener('click', loginUser);
+    document.getElementById('btnAdminLogin').addEventListener('click', () => {
+        renderAdminTable();
+        loginScreen.classList.add('hidden');
+        mainApp.classList.add('hidden');
+        adminPanel.classList.remove('hidden');
+        currentUser = null;
+    });
+    document.getElementById('btnLogout').addEventListener('click', logout);
+    document.getElementById('btnToAdmin').addEventListener('click', showAdmin);
+    document.getElementById('btnBackToUser').addEventListener('click', backToUser);
+    document.getElementById('btnExport').addEventListener('click', exportData);
+    document.getElementById('btnClearAll').addEventListener('click', clearAllData);
+    document.getElementById('btnSubmit').addEventListener('click', submitJawaban);
+    document.getElementById('btnNext').addEventListener('click', nextSoal);
+    
+    // init
+    loadData();
+    updateDisplay();
